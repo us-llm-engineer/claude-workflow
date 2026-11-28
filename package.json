@@ -1,0 +1,35 @@
+{
+  "name": "claude-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Graph build plan craft tools with a strict system of references: a local web UI and MCP servers that turn an agent's build plan into graphs, sheets and tasks a human can read, approve and steer.",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p ui/tsconfig.json && vite build --config ui/vite.config.mjs",
+    "build:server": "tsc -p tsconfig.json",
+    "start": "node dist/http/main.js",
+    "mcp": "node dist/mcp/main.js",
+    "seed": "node dist/seed/pizza.js",
+    "test": "vitest run",
+    "test:ui": "vitest run --root ui"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@fastify/static": "10.1.10",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "better-sqlite3": "13.0.3",
+    "cytoscape": "3.34.4",
+    "fastify": "5.12.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
+  }
+}

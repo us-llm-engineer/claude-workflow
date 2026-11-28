@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI example: back-end as Orchestrator</title>
+<link rel="stylesheet" href="orchestrator-ui.css">
+</head>
+<body>
+<header class="page">
+  <h1>UI example: the back-end as Orchestrator <span class="muted s1">(mock data, nothing here is wired)</span></h1>
+  <div class="muted">Hover, click and type in the examples. Each one ends with the question the interview will ask about it.</div>
+  <nav class="jump"><a href="#e1">1 Node hover + live trace logs</a><a href="#e2">2 What's live</a><a href="#e3">3 Modes</a><a href="#e4">4 Action-trace alert</a><a href="#e5">5 Pocket and tags</a><a href="#e6">6 research peer budget</a><a href="#e7">7 Claude drawer (TUI)</a></nav>
+</header>
+<main>
+
+<section class="ex" id="e1">
+  <h2>1. Hover a Work node: Trace logs open on its right, live</h2>
+  <p class="muted">Hover (or Tab to) the card. The panel opens to the right of the card and keeps itself current while it is open. Click the card to pin the panel open.</p>
+  <div class="stage">
+    <div class="left-panel">
+      <div class="node-wrap" id="nw1">
+        <div class="node" tabindex="0" id="card1" aria-describedby="fly1">
+          <div><span class="pill active">active</span> <span class="t">Piece 1: drop priority, Linked Graphs only in their own view</span></div>
+          <div class="meta">0% &middot; 2026-11-16 05:40Z</div>
+          <div class="busy">Being worked on</div>
+        </div>
+        <div class="meta muted s2">No atomic tasks yet</div>
+        <div class="flyout" id="fly1" role="dialog" aria-label="Trace logs">
+          <div class="fly-head">
+            <b>Trace logs <span class="muted s3">&middot; Piece 1</span></b>
+            <div class="fly-tools"><span class="live" id="liveflag"><i></i>LIVE</span><button id="pauselive" type="button">Pause</button></div>
+          </div>
+          <div class="muted s4">One log per 6 actions. The five newest traces that are not discarded are what Claude re-reads each time.</div>
+          <div class="pinned-box"><div class="h">PINNED &middot; confusing in two logs in a row, shown in every alert</div>
+            <div class="tr"><span class="id">T-14</span><span class="chip st-confusing">confusing</span><span>Why does the tick gate refuse a task whose node is done?</span></div></div>
+          <div class="logs" id="logs"></div>
+        </div>
+      </div>
+      <div class="node s5"><span class="pill pending">pending</span> <span class="t">Piece 2: Layer view</span><div class="meta">0% &middot; 2026-11-16 05:41Z</div></div>
+    </div>
+    <div class="muted s6">&larr; the flyout opens here, to the right of the card.<br>A grey LIVE dot means paused or Claude is idle.</div>
+  </div>
+  <div class="ask">Interview: what a log row shows, what clicking a trace does, how long logs are kept, whether done and discarded traces are hidden.</div>
+</section>
+
+<section class="ex" id="e2">
+  <h2>2. "What's live": a new round button, right of the Prompts bubble</h2>
+  <p class="muted">The bottom-left corner today: Activity (mail), Trash, Prompts. The new round button is the fourth one, to the right of Prompts. Its dot pulses when anything is live. Click it (or the dock below this page).</p>
+  <div class="s7">
+    <button class="primary" type="button" data-act="toggle-live">Open the What's live pop-up</button>
+    <span class="muted">(the same pop-up opens from the round button in the corner of this page)</span>
+  </div>
+  <div class="ask">Interview: what counts as "live", where /mcp fits (the pop-up has a row per MCP server), and what a click on a row does.</div>
+</section>
+
+<section class="ex" id="e3">
+  <h2>3. Modes: the back-end takes over from `enter_exec_modes`</h2>
+  <div class="modebar" id="modebar">
+    <button type="button" aria-pressed="true" data-m="craft">Build plan craft</button>
+    <button type="button" aria-pressed="false" data-m="research">Research mode</button>
+    <button type="button" aria-pressed="false" data-m="execution">Execution mode</button>
+  </div>
+  <p class="muted s8" id="modetext"></p>
+  <div class="grid2">
+    <div class="box"><h3 class="s9">MCP servers by mode</h3>
+      <table id="modetable"><tr><th>MCP / tool group</th><th>Craft</th><th>Research</th><th>Execution</th></tr></table></div>
+    <div class="box"><h3 class="s9">Switching back to Build plan craft</h3>
+      <p>Stops every agent and process (the VM keeps running). The pop-up lists what will be stopped before you confirm.</p>
+      <div class="box s10"><b>Stop 3 things?</b><ul class="s11"><li>headless Creator session</li><li>2 research peer peers</li><li>1 a research notebook queue</li></ul><button type="button" class="primary">Stop and switch to Build plan craft</button> <button type="button">Cancel</button></div></div>
+  </div>
+  <div class="ask">Interview: the Research allow-list (what else besides ask-gemini and the /notebook-hook Bash commands), the Execution lock list, and who confirms a mode switch.</div>
+</section>
+
+<section class="ex" id="e4">
+  <h2>4. The alert after every 6 actions, and the report Claude sends back</h2>
+  <div class="grid2">
+    <div><h3 class="s9">What the alert says (sent by the back-end)</h3>
+<div class="alert">ACTION TRACE (6 actions since the last log) &middot; work item: Piece 1
+Pinned (confusing twice in a row):
+  T-14 [confusing] Why does the tick gate refuse a task whose node is done?
+Your five most recent open traces:
+  T-19 [doing]     Wire the Layer view into the left panel
+  T-18 [clear]     The tick gate counts Reading references of the task
+  T-17 [pursuit]   Decide whether Linked Graphs keep their rank
+  T-16 [clear]     Migration 077 moves old rows to the first task
+  T-15 [doing]     Write the tests for the drawer
+Call report_action_trace(work_item_id, doing, clear, pursuits,
+  confusing, reconsider=[(trace_id, now_state)]).</div></div>
+    <div><h3 class="s9">Allowed moves of a trace</h3>
+      <div class="box"><svg viewBox="0 0 440 150" width="100%" role="img" aria-label="trace states">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#b3bcc8"/></marker></defs>
+        <g font-size="12" fill="#f4f6f8" text-anchor="middle">
+          <rect x="10" y="10" width="80" height="26" rx="13" fill="none" stroke="#fbbf24"/><text x="50" y="27">confusing</text>
+          <rect x="130" y="10" width="80" height="26" rx="13" fill="none" stroke="#4ade80"/><text x="170" y="27">clear</text>
+          <rect x="250" y="10" width="80" height="26" rx="13" fill="none" stroke="#c4b5fd"/><text x="290" y="27">pursuit</text>
+          <rect x="130" y="80" width="80" height="26" rx="13" fill="none" stroke="#7fb2ff"/><text x="170" y="97">doing</text>
+          <rect x="340" y="80" width="80" height="26" rx="13" fill="none" stroke="#b3bcc8"/><text x="380" y="97">done</text>
+          <rect x="10" y="80" width="80" height="26" rx="13" fill="none" stroke="#b3bcc8" stroke-dasharray="3"/><text x="50" y="97">discarded</text></g>
+        <g stroke="#b3bcc8" fill="none" marker-end="url(#ar)"><path d="M90 23 H128"/><path d="M210 23 H248"/><path d="M60 38 L130 82"/><path d="M210 93 H338"/><path d="M290 38 L370 80"/></g>
+        <text x="220" y="140" font-size="11" fill="#b3bcc8" text-anchor="middle">solid arrows are your hints; any trace may go to done or discarded. The interview refines the set.</text></svg></div>
+      <h3>Escalation by repetition</h3>
+      <div class="box">confusing in <b>2</b> logs in a row &rarr; the trace is <b>pinned</b>.<br>confusing in <b>3</b> logs in a row &rarr; a Development Channel message: <i>"Consider ask_gemini (/work-with-gemini), /ask-other-engineers, or /notebook-hook for papers."</i></div></div>
+  </div>
+  <div class="ask">Interview: what counts as one action, what the four columns look like in the form, how a trace is told to be "the same" across logs, and the exact transition rules.</div>
+</section>
+
+<section class="ex" id="e5">
+  <h2>5. Research pocket and tags (no RAG: tags decide what old documents come back)</h2>
+  <div class="grid2">
+    <div class="box"><h3 class="s9">Alert before researching a trace that was confusing three times</h3>
+      <p>"These are the existing tags. Pick what is relevant to the confusing point."</p>
+      <div id="tagpick"><span class="tag">sqlite-triggers</span><span class="tag">layer-rules</span><span class="tag">tick-gate</span><span class="tag">qr-index</span><span class="tag">dp-sgd</span><span class="tag">alerting</span><span class="tag">prompt-engineering</span></div>
+      <p class="muted s10">Click tags to pick. No match: old documents are skipped. A match: the traces inside are listed and the relevant ones fill the pocket.</p></div>
+    <div class="box"><h3 class="s9">Pocket for trace T-14</h3>
+      <table><tr><th>Budget line</th><th>Used</th></tr>
+        <tr><td>Notebooks (2)</td><td><div class="bar"><i class="s12"></i></div>1 of 2</td></tr>
+        <tr><td>Papers per notebook (2)</td><td><div class="bar"><i class="s13"></i></div>3 of 4</td></tr>
+        <tr><td>Queries per notebook (8)</td><td><div class="bar"><i class="s14"></i></div>3 of 8</td></tr>
+        <tr><td>a research tool conversations (2)</td><td><div class="bar"><i class="s12"></i></div>1 of 2</td></tr></table>
+      <p class="muted s15">Held: 2 old papers (tags: layer-rules), 1 engineer advice (tags: sqlite-triggers). Swaps so far: 1 (each swap resets the budget).</p></div>
+  </div>
+  <div class="ask">Interview: when the budget is kept unspent, what a swap is, who writes the tags, and how the three research routes (Academic, Application, Engineering) are chosen.</div>
+</section>
+
+<section class="ex" id="e6">
+  <h2>6. research peer budget: the first form when Execution starts</h2>
+  <div class="grid2">
+    <div class="box">
+      <label>research peer sessions <input type="number" value="3" min="0" class="s16"></label><br>
+      <label>Maximum frames hosted in this run <input type="number" value="6" min="0" class="s16"></label>
+      <h3>Projects used in this run</h3>
+      <label class="sw"><input type="checkbox" checked> acme-research</label><br><label class="sw"><input type="checkbox"> payments-modelling</label><br><label class="sw"><input type="checkbox" checked> finance-modelling</label>
+      <h3>Frames that must always be busy</h3>
+      <label class="sw"><input type="checkbox" checked> frame A (acme-research)</label><br><label class="sw"><input type="checkbox"> frame B</label><br><label class="sw"><input type="checkbox" checked> frame C (finance-modelling)</label>
+      <p class="s8"><button class="primary" type="button">Save and start Execution</button></p></div>
+    <div class="box"><h3 class="s9">More fields I would suggest (you pick)</h3>
+      <ul class="s17"><li>Peers per frame, and a model per peer</li><li>Daily a research notebook query cap, a research tool conversation cap</li><li>Compute host (local, VM, Modal) and its limit</li><li>Stop rule: wall-clock limit, or stop when the Work queue is empty</li><li>What to do on a usage-limit hit: wait, or switch account</li><li>The same box, as a plain textbox with Save, in the "laboratory and ideas" Stack for the Experiment node</li></ul></div>
+  </div>
+  <div class="ask">Interview: the exact fields, the busy rule (a peer is "busy" when), and what happens when an orchestration goes over budget.</div>
+</section>
+
+<section class="ex" id="e7">
+  <h2>7. The Claude bubble: a drawer with the headless Creator's terminal</h2>
+  <p class="muted">A fifth round button in the corner (after What's live). It opens a large drawer. Default tab is read-only.</p>
+  <div class="box">
+    <div class="s18"><b>Claude &middot; headless Creator</b><span class="live"><i></i>LIVE</span></div>
+    <label class="sw s19"><input type="checkbox" id="letfix"> let Claude fix</label>
+    <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="tui">TUI (read-only)</button><button type="button" role="tab" aria-selected="false" data-t="intervene">Intervention</button></div>
+    <div id="pane-tui"><div class="tui">● Reading the Piece 1 brief...
+● Bash(npm test -- src/store/lab.test.ts)
+  ✓ 41 passed
+● Write(ui/src/panel.ts)
+(6 actions) &rarr; ACTION TRACE alert received, reporting...</div></div>
+    <div id="pane-intervene" hidden><div class="warn">Warning: this tab can type into the running Claude. With "let Claude fix" on, it runs in bypass-permission edit mode.</div><div class="tui s20">&gt; _</div></div>
+  </div>
+  <div class="ask">Interview: the tmux source (one session or many), what intervention may type, and the wording of the bypass-permission warning.</div>
+</section>
+
+</main>
+
+<div class="dock" aria-label="Corner buttons">
+  <button type="button" title="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><span class="badge">23</span><span class="tip">Activity</span></button>
+  <button type="button" title="Trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path><path d="M10 11v6M14 11v6"></path></svg><span class="tip">Trash</span></button>
+  <button type="button" title="Prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8M8 13h5"></path></svg><span class="tip">Prompts</span></button>
+  <button type="button" class="livebtn" id="livebtn" title="What's live" aria-label="What's live" data-act="toggle-live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"></path></svg><span class="dot"></span><span class="tip">What's live</span></button>
+</div>
+
+<div class="pop" id="livepop" role="dialog" aria-label="What's live">
+  <div class="s21"><b>What's live</b><button type="button" data-act="close-live">Close</button></div>
+  <h3>Sessions and peers</h3>
+  <div class="row"><span>Headless Creator (execution)</span><span class="live"><i></i>working</span></div>
+  <div class="row"><span>research peer peer lab-1 (frame A)</span><span class="live"><i></i>running</span></div>
+  <div class="row"><span>research peer peer lab-2 (frame C)</span><span class="live off"><i></i>idle 4 min</span></div>
+  <h3>Watchers</h3>
+  <div class="row"><span>Action-trace counter (Piece 1)</span><span class="live"><i></i>3 of 6 actions</span></div>
+  <div class="row"><span>a research notebook queue</span><span class="live"><i></i>2 queries</span></div>
+  <h3>MCP servers (what /mcp lists)</h3>
+  <div class="row"><span>manage_workflow</span><span class="live"><i></i>connected</span></div>
+  <div class="row"><span>manage_lab_workflow</span><span class="live"><i></i>connected</span></div>
+  <div class="row"><span>ask-gemini</span><span class="live off"><i></i>locked in this mode</span></div>
+</div>
+
+<script src="orchestrator-ui.js"></script>
+</body>
+</html>
