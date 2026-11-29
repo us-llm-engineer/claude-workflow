@@ -11,7 +11,7 @@ import type { Store } from "./store.js";
 import { UserError } from "../util/errors.js";
 import { TOOL_CLASS } from "./modes.js";
 
-export const WORKER_PERMISSIONS = ["note", "plan", "execute", "research"] as const;
+export const WORKER_PERMISSIONS = ["note", "plan", "research"] as const;   // "execute" held the delegation tools, which this edition does not register
 export type WorkerPermission = (typeof WORKER_PERMISSIONS)[number];
 export const SESSION_RE = /^[A-Za-z0-9._-]{8,80}$/;
 /** A queued request waits this long in the Relay (the harness's own queue time); after that the Creator asks again. */

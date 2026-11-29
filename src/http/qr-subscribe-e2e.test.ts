@@ -1,6 +1,6 @@
 // End to end: the REAL qr script, a REAL subscription file written by addSystem, a REAL listening server and an open Web UI event stream.
 // A qr touch must reach the project's database and, when the UI is open, wake the stream; with the UI closed the database still gets it; a project that is not
-// the coder's gets nothing. Needs python3 and the quick-read skill's test fixture; skipped when either is missing.
+// the coder's gets nothing. Needs python3 and the qr script of the system-of-references repository (CW_REAL_QR=/absolute/path/to/qr); skipped when either is missing.
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,8 +12,8 @@ import { drainSpools } from "../store/qr-spool.js";
 import { freshProject, tempDir, type Fixture } from "../test-helpers.js";
 import type { FastifyInstance } from "fastify";
 
-const SKILL = path.join(os.homedir(), ".claude", "skills", "quick-read");
-const have = fs.existsSync(path.join(SKILL, "tests", "qr_fixture.py")) && spawnSync("python3", ["--version"]).status === 0;
+const QR = process.env.CW_REAL_QR ?? "";
+const have = path.isAbsolute(QR) && fs.existsSync(QR) && spawnSync("python3", ["--version"]).status === 0;
 const PORT = 18655;
 const headers = { host: `127.0.0.1:${PORT}`, "content-type": "application/json", origin: `http://127.0.0.1:${PORT}` };
 const CRE1 = "cre1-1111-0000-0001", LOC1 = "loc1-aaaa-0000-0001", LOC2 = "loc2-bbbb-0000-0002";
@@ -21,14 +21,17 @@ const TWO = "00000000-0000-4000-8000-000000000002";
 const UUID0 = "00000000-0000-4000-8000-000000000000";
 
 describe.skipIf(!have)("a real qr touch reaches the subscribed project", () => {
-  let fx: Fixture, app: FastifyInstance, two: ReturnType<Fixture["hub"]["register"]>, subs: string, sys: string, cfg: string, saved: string | undefined;
+  let fx: Fixture, app: FastifyInstance, two: ReturnType<Fixture["hub"]["register"]>, subs: string, sys: string, cfg: string, saved: string | undefined, savedScript: string | undefined;
   beforeEach(async () => {
-    saved = process.env.QR_SUBSCRIPTIONS;
+    saved = process.env.QR_SUBSCRIPTIONS; savedScript = process.env.CW_QR_SCRIPT; process.env.CW_QR_SCRIPT = QR;
     subs = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-subs-")); process.env.QR_SUBSCRIPTIONS = subs;
     cfg = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-cfg-")); fs.mkdirSync(path.join(cfg, "sessions"));
-    // A throwaway system of refs built by the skill's own fixture (a copy of the real qr, six documents, twelve extractions).
-    const out = execFileSync("python3", ["-c", `import sys; sys.path.insert(0, ${JSON.stringify(path.join(SKILL, "tests"))}); from qr_fixture import make; tmp, h = make(); print(h["qs"])`], { encoding: "utf8", cwd: SKILL }).trim();
-    sys = fs.realpathSync(out);
+    // A throwaway system of references built by the one qr: one document, one line-trace extraction. The original stays outside the system folder.
+    sys = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "e2e-sys-")));
+    const original = path.join(cfg, "alpha.txt"); fs.writeFileSync(original, Array.from({ length: 12 }, (_, i) => `alpha line ${i + 1}`).join("\n") + "\n");
+    const build = (...a: string[]) => execFileSync(QR, a, { encoding: "utf8", env: { ...process.env, QR_SOURCE: "system", QR_SYSTEM: sys, QR_SUBSCRIPTIONS: subs }, cwd: cfg });
+    build("init", "--coordinators", "lead"); build("doc", "add", "alpha.chat1", original, "--as", "lead");
+    build("extract", "add", "alpha.chat1", "--lines", "1-3=the first lines", "--uuid", UUID0, "--note", "n", "--as", "lead");
     fx = freshProject("qr-e2e");
     const e1 = fx.hub.registry.list()[0]!;
     fx.hub.registry.setCreator(e1.id, { session_id: CRE1, name: "boss-one" }); fx.hub.syncComm(e1.id);
@@ -38,19 +41,19 @@ describe.skipIf(!have)("a real qr touch reaches the subscribed project", () => {
     app = buildApp({ port: PORT, hub: fx.hub, uiDist: "/nonexistent-ui-dir" }); await app.listen({ port: PORT, host: "127.0.0.1" });
     await app.inject({ method: "POST", url: `/api/projects/${e1.alias}/observe/send`, headers, payload: JSON.stringify({ delegator: "boss-one", delegator_id: CRE1, peer: "coder-one", refs: [{ doc: "alpha.chat1", uuid: UUID0 }] }) });
   });
-  afterEach(async () => { await app.close(); fx.cleanup(); fs.rmSync(path.dirname(two.db.name), { recursive: true, force: true }); if (saved === undefined) delete process.env.QR_SUBSCRIPTIONS; else process.env.QR_SUBSCRIPTIONS = saved; });
+  afterEach(async () => { await app.close(); fx.cleanup(); fs.rmSync(path.dirname(two.db.name), { recursive: true, force: true }); if (saved === undefined) delete process.env.QR_SUBSCRIPTIONS; else process.env.QR_SUBSCRIPTIONS = saved; if (savedScript === undefined) delete process.env.CW_QR_SCRIPT; else process.env.CW_QR_SCRIPT = savedScript; });
 
   /** Runs the real qr as a child of this process; the session file names this process, so qr finds `sessionId` above it. */
   const qr = (session: string, ...args: string[]) => {
     fs.writeFileSync(path.join(cfg, "sessions", `${process.pid}.json`), JSON.stringify({ pid: process.pid, sessionId: session }));
-    const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg, HOME: os.tmpdir() }; delete env.QR_SOURCE; delete env.QR_WORK_HASH;
-    return spawnSync(path.join(sys, "qr"), args, { encoding: "utf8", env });
+    const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg, HOME: os.tmpdir(), QR_SYSTEM: sys, QR_SUBSCRIPTIONS: subs }; delete env.QR_SOURCE; delete env.QR_WORK_HASH;
+    return spawnSync(QR, args, { encoding: "utf8", env });
   };
   /** Same as qr(), but the event loop stays free, so the in-process server can answer qr while it runs (a blocked loop looks like a timeout to qr, which then never drains). */
   const qrAsync = (session: string, ...args: string[]) => new Promise<number>((resolve) => {
     fs.writeFileSync(path.join(cfg, "sessions", `${process.pid}.json`), JSON.stringify({ pid: process.pid, sessionId: session }));
-    const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg, HOME: os.tmpdir() }; delete env.QR_SOURCE; delete env.QR_WORK_HASH;
-    execFile(path.join(sys, "qr"), args, { env }, (err) => resolve(err ? (err as { code?: number }).code ?? 1 : 0));
+    const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg, HOME: os.tmpdir(), QR_SYSTEM: sys, QR_SUBSCRIPTIONS: subs }; delete env.QR_SOURCE; delete env.QR_WORK_HASH;
+    execFile(QR, args, { env }, (err) => resolve(err ? (err as { code?: number }).code ?? 1 : 0));
   });
   const reads = (s: Fixture["store"]) => s.db.prepare("SELECT peer, verb, doc, matched_assignment_id AS m FROM obs_read ORDER BY id").all() as { peer: string | null; verb: string; doc: string; m: number | null }[];
   const alias = () => fx.hub.registry.list()[0]!;

@@ -14,7 +14,6 @@ import { installHooksForSession, runningSessions, uninstallHooksForSessions } fr
 import { SERVER_ROOT as HOOKS_ROOT } from "../paths.js";
 import { addSystem, listSubscriptions, removeSystem } from "../store/qr-systems.js";
 import { callingSession, id, makeTool, name, page, project, roleOf } from "./kit.js";
-import { registerExecutionTools } from "./execution.js";
 import { registerHumanRefTools } from "./human-ref-tools.js";
 
 const settingsFile = () => process.env.CW_CLAUDE_SETTINGS ?? path.join(os.homedir(), ".claude", "settings.json");
@@ -29,7 +28,6 @@ export function callerRole(hub: ProjectHub, alias: string, s: Opened): "creator"
 
 export function registerWorkflowTools(server: McpServer, hub: ProjectHub, agentLabel: string): void {
   const tool = makeTool(server, hub, agentLabel);
-  registerExecutionTools(server, hub, agentLabel);
   registerHumanRefTools(server, hub, agentLabel);
 
   tool(

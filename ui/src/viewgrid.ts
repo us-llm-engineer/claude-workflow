@@ -6,10 +6,6 @@ const TILES: Record<string, { hint: string; glyph: string }> = {
   both: { hint: "Recovery work beside the build plan", glyph: "◐" },
   targets: { hint: "Recovery nodes and what they point at", glyph: "◎" },
   plan: { hint: "Only the planned build", glyph: "▦" },
-  original: { hint: "The original idea graphs", glyph: "✦" },
-  research: { hint: "Idea-implementation research", glyph: "⚛" },
-  experiment: { hint: "Experiment graphs", glyph: "⚗" },
-  links: { hint: "Graphs linked to each other", glyph: "⛓" },
 };
 
 /** Pure: the tiles for a list of select options, with the Definition View added last. */

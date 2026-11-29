@@ -6,10 +6,7 @@ export const DOCK_ITEMS: readonly DockItem[] = [
   { id: "inbox", label: "Activity", hint: "What changed, newest first", hue: "#60a5fa" },
   { id: "trash", label: "Trash", hint: "Deleted prompts you can restore", hue: "#fb7185" },
   { id: "btn-prompts", label: "Prompts", hint: "Messages to the Creator", hue: "#a78bfa" },
-  { id: "btn-live", label: "What's live", hint: "The release and the services running", hue: "#34d399" },
-  { id: "btn-concl", label: "Not verified conclusions", hint: "Warnings and suspicious conclusions", hue: "#fbbf24" },
   { id: "btn-syslog", label: "System log", hint: "Mode switches, refusals, hooks", hue: "#2dd4bf" },
-  { id: "btn-research", label: "Research budget", hint: "Notebook queries and sources used", hue: "#818cf8" },
 ];
 export { fit } from "./barcards-model.js";
 

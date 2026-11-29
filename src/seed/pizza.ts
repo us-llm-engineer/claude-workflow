@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { ProjectHub } from "../project.js";
 import { Registry } from "../registry.js";
 import { DEFAULT_REGISTRY, SERVER_ROOT, MIGRATIONS_DIR } from "../paths.js";
+import { seedDemoGraphs } from "./demo-graphs.js";
 
 const SLUG = "pizza-delivery";
 const folder = path.resolve(process.argv[2] ?? path.join(SERVER_ROOT, "data", "demo-pizza"));
@@ -109,11 +110,14 @@ async function main(): Promise<void> {
   s.setDeadline({ nodeKey: "payment-webhook", dueAt: new Date(Date.now() + 3 * 24 * 3600_000).toISOString(), reason: "Client launch date (demo)", author: "agent" });
 
 
+  // Small chains and large branching graphs with loops
+  const more = seedDemoGraphs(s);
+
   // Plan items and their graphs
-  s.upsertPlanItem({ key: "take-orders", title: "Take orders", weight: 20, ordinal: 0, graphKeys: ["order-intake"] });
-  s.upsertPlanItem({ key: "deliver", title: "Deliver pizzas", weight: 40, ordinal: 1, graphKeys: ["dispatch", "tracking"] });
-  s.upsertPlanItem({ key: "get-paid", title: "Get paid", weight: 25, ordinal: 2, graphKeys: ["billing"] });
-  s.upsertPlanItem({ key: "launch-pilot", title: "Launch the pilot", weight: 15, ordinal: 3, graphKeys: ["order-intake", "dispatch", "tracking", "billing"] });
+  s.upsertPlanItem({ key: "take-orders", title: "Take orders", weight: 20, ordinal: 0, graphKeys: ["order-intake", "checkout-rebuild"] });
+  s.upsertPlanItem({ key: "deliver", title: "Deliver pizzas", weight: 40, ordinal: 1, graphKeys: ["dispatch", "tracking", "kitchen-ops"] });
+  s.upsertPlanItem({ key: "get-paid", title: "Get paid", weight: 25, ordinal: 2, graphKeys: ["billing", "loyalty", "receipts", "promo-engine"] });
+  s.upsertPlanItem({ key: "launch-pilot", title: "Launch the pilot", weight: 15, ordinal: 3, graphKeys: ["order-intake", "dispatch", "tracking", "billing", ...more] });
 
   s.logAttempt({ nodeKey: "assign-courier", text: "Picked the first free courier; drives were too long." });
   s.logAttempt({ nodeKey: "assign-courier", text: "Ranked couriers by straight-line distance; late pizzas fell in the test run." });

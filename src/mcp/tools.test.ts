@@ -54,7 +54,7 @@ describe("the split: each server offers only its own tools", () => {
   it("lists exactly the agreed tools, and none of the pruned ones", async () => {
     setup();
     const names = async (g: Group) => (await (await connect(g)).client.listTools()).tools.map((t) => t.name).sort();
-    expect(await names("workflow")).toEqual(["add_system_of_refs", "allow_worker", "answer_agent_question", "create_project", "delegate_work", "delete_project", "get_agent_open_questions", "get_human_decisions", "get_human_reference", "get_mode", "get_my_work", "get_peer_searches", "link_decisions", "list_human_references", "next_work", "reassign_work", "record_decision", "release_work", "remove_system_of_refs", "search_decisions", "switch_mode", "upsert_sheet"]);
+    expect(await names("workflow")).toEqual(["add_system_of_refs", "answer_agent_question", "create_project", "delete_project", "get_agent_open_questions", "get_human_decisions", "get_human_reference", "get_mode", "link_decisions", "list_human_references", "record_decision", "remove_system_of_refs", "search_decisions", "switch_mode", "upsert_sheet"]);
     expect(await names("graph")).toEqual(["add_comment", "add_edge", "add_target", "attach_web_img_reference", "close_blocker", "fetch_graph_details", "fetch_node_details", "filter_nodes", "get_action_traces", "log_attempt", "open_blocker", "remove", "report_action_trace", "search_graph", "set_loop_budget", "set_optional", "split_sheet_plan", "upsert_checklist_item", "upsert_graph", "upsert_node", "upsert_prompt", "upsert_tag"]);
   });
 });

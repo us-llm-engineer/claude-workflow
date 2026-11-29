@@ -36,13 +36,11 @@ const CLASS_LABEL: Record<ToolClass, string> = { read: "read", note: "page-note"
 const group = (cls: ToolClass, names: string): Record<string, ToolClass> => Object.fromEntries(names.split(/\s+/).filter(Boolean).map((n) => [n, cls]));
 /** Every tool of the two MCP servers. A drift test (src/store/modes.test.ts) fails when a registered tool has no class. */
 export const TOOL_CLASS: Record<string, ToolClass> = {
-  ...group("read", `search_graph filter_nodes fetch_graph_details fetch_node_details search_decisions get_human_decisions get_agent_open_questions get_action_traces get_human_reference list_human_references
-    next_work get_my_work get_peer_searches`),
+  ...group("read", `search_graph filter_nodes fetch_graph_details fetch_node_details search_decisions get_human_decisions get_agent_open_questions get_action_traces get_human_reference list_human_references`),
   ...group("note", `add_comment log_attempt upsert_node upsert_checklist_item open_blocker close_blocker upsert_tag upsert_prompt record_decision link_decisions answer_agent_question set_optional
-    report_action_trace allow_worker`),
+    report_action_trace`),
   ...group("plan", `create_project delete_project upsert_graph add_edge add_target split_sheet_plan upsert_sheet remove set_loop_budget`),
   ...group("research", `add_system_of_refs remove_system_of_refs attach_web_img_reference`),
-  ...group("execute", `delegate_work release_work reassign_work`),
   ...group("mode", "get_mode switch_mode"),
 };
 

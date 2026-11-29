@@ -333,43 +333,26 @@ button.researching { background: #163a70; border-color: #5b9bff; }
 button.hist.current { color: inherit; font-weight: 700; }
 
 /* Legend of node and edge types, bottom, right of the corner buttons */
-/* the left panel: a Variant card is indented under its Graph-node and tinted like its halo */
-.step-card.variant-card { margin-left: 1.8rem; border-left: 4px solid #ff6fb5; padding-left: 0.5rem; }
 .type-chip { font-size: 0.72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 0.05rem 0.45rem; border-radius: 0.6rem; margin-left: 0.4rem; color: #10131a; }
-.type-chip.t-variant { background: #ff6fb5; } .type-chip.t-graphnode { background: #b388ff; } .type-chip.t-experiment { background: #ffb454; } .type-chip.t-idea { background: #c6ef5b; } .type-chip.t-recovery { background: #22d3ee; }
+.type-chip.t-recovery { background: #22d3ee; }
 
-/* Colour key in the top bar (ui/src/legend.ts): one coloured square, box or line per node, graph and edge type; scrolls sideways by drag. */
-.view-legend.dragging { cursor: grabbing; }
-.lg-group { color: var(--muted, #9aa0a6); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; padding-left: 0.6rem; border-left: 2px solid var(--line, #363c46); flex: none; }
-.lg-group:first-child { border-left: 0; padding-left: 0; }
-.lg-item { display: inline-flex; align-items: center; gap: 0.45rem; flex: none; color: var(--fg, #e6ecf5); }
+/* The key in the top bar (ui/src/legend.ts): three short columns grouped by meaning, no scrolling. */
+.lg-track { display: grid; grid-template-columns: repeat(3, max-content); gap: 0.2rem 1.6rem; align-items: start; }
+.lg-col { display: flex; flex-direction: column; gap: 0.4rem; padding-left: 1.1rem; border-left: 2px solid var(--line, #363c46); }
+.lg-col:first-child { padding-left: 0; border-left: 0; }
+.lg-head { color: #cfe0ff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
+.lg-item { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--fg, #e6ecf5); white-space: nowrap; }
 .lg-sq { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 0.25rem; background: var(--lg); border: 2px solid #0b0f14; box-shadow: 0 0 0 2px var(--lg); }
 .lg-ring { display: inline-block; width: 0.8rem; height: 0.8rem; background: #17202b; border-radius: 0.2rem; margin: 0 0.2rem; outline-color: #ffb454; outline-width: 3px; outline-offset: 3px; }
 .lg-ring-out { outline-style: dashed; }
 .lg-ring-in { outline-style: dotted; }
 .lg-ring-both { outline-style: double; outline-width: 5px; }
-.lg-sq-cut { border-radius: 0; clip-path: polygon(20% 0, 80% 0, 100% 30%, 100% 100%, 0 100%, 0 30%); }
-.lg-box { display: inline-block; width: 1.5rem; height: 1rem; border-radius: 0.25rem; border: 3px solid var(--lg); background: #0e141c; }
-.lgk-t-experiment { --lg: #ffb454; }
-.lgk-t-graphnode { --lg: #b388ff; }
-.lgk-t-variant { --lg: #ff6fb5; }
-.lgk-t-idea { --lg: #c6ef5b; }
 .lgk-t-recovery { --lg: #22d3ee; }
-.lgk-kind-original-idea { --lg: #c58bff; }
-.lgk-kind-idea-implementation { --lg: #57d29a; }
-.lgk-kind-experiment { --lg: #f0a35c; }
 .lgk-edge { --lg: #4da3ff; }
-.lgk-edge-to-variant { --lg: #ff6fb5; }
 .lgk-edge-climb { --lg: #ffb454; }
-.lgk-edge-rep-ok { --lg: #34d399; }
-.lgk-edge-rep-bad { --lg: #ff6b5e; }
 .lgk-edge-affects { --lg: #c08cff; }
 .lgk-edge-target { --lg: #22d3ee; }
-.lgk-edge-glink { --lg: #fb923c; }
 .readings-box .readings-task { margin: 0.4rem 0; }
-.view-legend::-webkit-scrollbar { display: none; }
-.lg-track { display: flex; flex-direction: column; gap: 0.2rem; }
-.lg-row { display: flex; align-items: center; gap: 0.4rem 1.2rem; flex-wrap: nowrap; }
 
 /* THREE LEVELS in the left panel, each with its own look so the boundaries read at a glance:
    1. the WORK ITEM (node card): a bordered card with a thick stripe on the left, a gap of air below it;
@@ -378,7 +361,6 @@ button.hist.current { color: inherit; font-weight: 700; }
 .step-card { margin: 1.1rem 0; border: 2px solid var(--line); border-left: 0.6rem solid var(--accent); border-radius: 0.7rem; background: var(--surface); overflow: hidden; }
 .step-card .nav-row { margin: 0; border: 0; border-radius: 0; background: transparent; }
 .step-card:has(.nav-status.working) { border-left-color: #34d399; } .step-card:has(.nav-status.blocked) { border-left-color: #ff6b5e; } .step-card:has(.nav-status.idle) { border-left-color: #8c96a3; }
-.step-card.variant-card { margin-left: 1.8rem; border-left-color: #ff6fb5; padding-left: 0; }
 .node-gaps { margin: 0 0.8rem 0.5rem; padding: 0.35rem 0.7rem; border-radius: 0.4rem; background: rgba(255, 107, 94, .16); border: 1px solid #ff6b5e; color: #ff8b80; font-weight: 700; font-size: 0.9rem; }
 details.steps { margin: 0.4rem 0.6rem 0.7rem; border: 1px dashed #5a6a80; border-radius: 0.5rem; background: #05070a; padding: 0; }
 details.steps > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.45rem 0.7rem; background: #1b2a42; border-radius: 0.45rem 0.45rem 0 0; color: #cfe0ff; font-weight: 800; letter-spacing: 0.06em; font-size: 0.85rem; }
@@ -402,20 +384,18 @@ details.steps .step.done { border-top-color: #34d399; }
 .reading.gap .gap-tag { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; color: #ff6b5e; }
 .reading.gap .reading-title { font-weight: 700; color: #ffb3aa; }
 .readings-box .readings-task { margin: 0.5rem 0; }
-.lg-sep { height: 0; border-top: 3px solid #e6f0ff; margin: 0.25rem 0; width: 100%; }
-.lg-track { width: max-content; min-width: 100%; }
-.lg-group { min-width: 6.5rem; }
 .lg-svg { flex: none; width: 3.4rem; height: 1.15rem; color: var(--lg); }
-.lg-group { color: #cfe0ff; }
 
 /* Top bar: row 1 = title, the Show drop-down, then Questions and Stuck at the right; row 2 = Plan, Optional, Definitions, References under the drop-down. */
 #show-field { display: flex; align-items: center; gap: 0.5rem; flex: none; }
 #show-field select { width: auto; min-width: 14rem; }
 #tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 #tools button { white-space: nowrap; }
-.lg-gsvg { width: 2.6rem; height: 1.7rem; }
-#legend-cell { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; min-height: 8.8rem; }
-.view-legend { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; cursor: grab; user-select: none; touch-action: pan-x; scrollbar-width: none; padding: 0.2rem 0.4rem; }
+#legend-cell { position: absolute; top: 100%; right: 0.9rem; margin-top: 0.6rem; z-index: 6; }
+.view-legend { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.35rem 0.8rem 0.55rem; border: 1px solid var(--line, #363c46); border-radius: 0.7rem; background: rgba(8, 11, 16, 0.94); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); user-select: none; }
+.view-legend.collapsed { padding: 0.25rem 0.5rem; }
+.view-legend.collapsed .lg-track { display: none; }
+.lg-toggle { align-self: flex-start; font: inherit; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #cfe0ff; background: transparent; border: 0; cursor: pointer; padding: 0 0.2rem; }
 #bar-left { display: flex; flex-direction: column; gap: 0.5rem; flex: none; }
 #bar-left .bar-row { display: flex; align-items: center; gap: 0.8rem; }
 

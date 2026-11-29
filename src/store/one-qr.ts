@@ -8,7 +8,16 @@ import { UserError } from "../util/errors.js";
 
 /** The one qr. CW_QR_SCRIPT replaces only the script (tests: one fake that reads the folder QR_SYSTEM names). CW_QR, the older test switch, is a fake in its
  *  own folder that is also the one system read (qrSystems). */
-export const oneQr = (): string => process.env.CW_QR_SCRIPT || process.env.CW_QR || "qr";
+export const oneQr = (): string => {
+  const wanted = process.env.CW_QR_SCRIPT || process.env.CW_QR || "qr";
+  if (path.isAbsolute(wanted)) return wanted;
+  // a bare command name is resolved through PATH, so a system's record always holds an absolute path
+  for (const d of (process.env.PATH ?? "").split(path.delimiter)) {
+    const f = path.join(d, wanted);
+    try { if (fs.statSync(f).isFile()) { fs.accessSync(f, fs.constants.X_OK); return f; } } catch { /* not here */ }
+  }
+  return wanted;
+};
 
 /** The environment of one qr run on the system folder `dir` (plus any extra variables, such as QR_SOURCE). */
 export const qrEnv = (dir: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({ ...process.env, ...extra, QR_SYSTEM: dir });

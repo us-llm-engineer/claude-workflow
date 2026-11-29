@@ -80,7 +80,6 @@ describe("get_my_work", () => {
     expect(myWork(fx.store, S2).work.map((w) => w.node)).toEqual(["n2"]); expect(myWork(fx.store, "nobody-0000-0000").work).toEqual([]); expect(myWork(fx.store, null)).toEqual({ work: [], first_work_order_at: null });
     releaseWork(fx.store, "n1", "released to check it disappears", "creator"); expect(myWork(fx.store, S1).work).toEqual([]);
   });
-  it("is a read tool a Worker may call", () => { expect(WORKER_TOOLS.has("get_my_work")).toBe(true); expect(TOOL_CLASS["get_my_work"]).toBe("read"); });
 });
 
 describe("a seeded walk agrees with a reference count", () => {
