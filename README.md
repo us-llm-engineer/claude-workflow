@@ -22,16 +22,32 @@ Everything runs on `127.0.0.1`. There is no cloud service and no account.
 
 ## Visualizations
 
-Both recordings come from the running UI on the demo project (`npm run seed`): nine graphs from a three-step chain to a 27-node branching graph that spans three loops.
+All recordings come from the running UI on the demo project (`npm run seed`): nine graphs from a three-step chain to a 27-node branching graph that spans three loops.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/preview/workflow-graphs-and-loops.gif" alt="A simple graph, a branching graph and a three-loop graph, with the key"></td>
+    <td width="50%"><img src="docs/preview/workflow-graphs.gif" alt="A simple graph, a branching graph and a three-loop graph"></td>
     <td width="50%"><img src="docs/preview/workflow-scroll.gif" alt="Scrolling the graph list on the left and the stack of graphs on the right"></td>
   </tr>
   <tr>
     <td>Simple chain, merging graph and a 27-node graph in three loops (<code>src/seed/demo-graphs.ts</code>).</td>
-    <td>The left list and the right-hand canvas scroll together through all nine graphs; the key sits in the top-right corner.</td>
+    <td>The left list and the right-hand canvas scroll together through all nine graphs.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/preview/workflow-loops-key.gif" alt="The loops of the 27-node graph and the key in the top-right corner"></td>
+    <td width="50%"><img src="docs/preview/workflow-graph-focus.gif" alt="Opening one graph, zooming to a node and reading its steps"></td>
+  </tr>
+  <tr>
+    <td>The loops of the 27-node graph, with the collapsible key (loops, links, recovery) in the top-right corner.</td>
+    <td>Open one graph, zoom to a node and read its steps, reading references and attempts.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/preview/workflow-modes-activity.gif" alt="Chains of decisions, the project mode dialog and the activity list"></td>
+    <td width="50%"></td>
+  </tr>
+  <tr>
+    <td>Chains of decisions, the project mode dialog (build-plan craft, research, execution) and the activity list.</td>
+    <td></td>
   </tr>
 </table>
 
